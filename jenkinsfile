@@ -38,11 +38,7 @@ pipeline {
 
         stage('Secret Scanning') {
             steps {
-                sh '''
-                    gitleaks git . \
-                      --redact \
-                      --exit-code 1
-                '''
+                sh 'gitleaks detect --source . --redact --exit-code 1'
             }
         }
 
