@@ -66,13 +66,27 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 script {
+                    echo "STEP 1: Getting SonarQube scanner"
+        
                     def scannerHome = tool 'sonarqube'
-
+        
+                    echo "STEP 2: Scanner path = ${scannerHome}"
+        
+                    echo "STEP 3: Entering SonarQube environment"
+        
                     withSonarQubeEnv('SonarQube') {
+                        echo "STEP 4: Inside SonarQube environment"
+        
                         sh """
-                            "${scannerHome}/bin/sonar-scanner"
+                            echo "STEP 5: Checking scanner"
+                            ls -lah "${scannerHome}/bin/sonar-scanner"
+                            "${scannerHome}/bin/sonar-scanner" -v
                         """
+        
+                        echo "STEP 6: Scanner command completed"
                     }
+        
+                    echo "STEP 7: SonarQube stage completed"
                 }
             }
         }
