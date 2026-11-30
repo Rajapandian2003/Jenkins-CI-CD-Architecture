@@ -68,12 +68,19 @@ pipeline {
                 script {
                     def scannerHome = tool 'sonarqube'
 
+                    echo "Scanner location: ${scannerHome}"
+
                     withSonarQubeEnv('SonarQube') {
                         sh """
+                            set -eux
+
+                            echo "Starting SonarQube analysis"
+
                             "${scannerHome}/bin/sonar-scanner" \
                             -Dsonar.projectKey=DevSecOps-Architecture \
                             -Dsonar.projectName=DevSecOps-Architecture \
-                            -Dsonar.sources=src
+                            -Dsonar.sources=src \
+                            -Dsonar.host.url=http://localhost:9000
                         """
                     }
                 }
