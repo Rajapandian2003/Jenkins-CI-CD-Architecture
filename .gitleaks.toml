@@ -1,0 +1,11 @@
+title = "Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow known non-secret test values"
+paths = [
+    '''package-lock\.json''',
+    '''node_modules/'''
+]
