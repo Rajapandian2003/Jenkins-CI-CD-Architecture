@@ -1,0 +1,193 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(
+            numToKeepStr: '20'
+        ))
+        timeout(time: 40, unit: 'MINUTES')
+    }
+
+    environment {
+        REGISTRY = 'localhost:8083'
+        IMAGE_NAME = 'secure-react'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Environment Check') {
+            steps {
+                sh '''
+                    node --version
+                    npm --version
+                    docker --version
+                    gitleaks version
+                    trivy --version
+                '''
+            }
+        }
+
+        stage('Secret Scanning') {
+            steps {
+                sh '''
+                    gitleaks git . \
+                      --redact \
+                      --exit-code 1
+                '''
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm ci'
+            }
+        }
+
+        stage('Dependency Audit') {
+            steps {
+                sh '''
+                    npm audit \
+                      --audit-level=high
+                '''
+            }
+        }
+
+        stage('Build React') {
+            steps {
+                sh 'npm run build'
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome =
+                        tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate(
+                        abortPipeline: true
+                    )
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build \
+                      -t ${IMAGE_NAME}:${IMAGE_TAG} \
+                      .
+                '''
+            }
+        }
+
+        stage('Filesystem Security Scan') {
+            steps {
+                sh '''
+                    trivy fs \
+                      --scanners vuln,misconfig,secret \
+                      --severity HIGH,CRITICAL \
+                      --exit-code 1 \
+                      .
+                '''
+            }
+        }
+
+        stage('Container Security Scan') {
+            steps {
+                sh '''
+                    trivy image \
+                      --severity HIGH,CRITICAL \
+                      --ignore-unfixed \
+                      --exit-code 1 \
+                      ${IMAGE_NAME}:${IMAGE_TAG}
+                '''
+            }
+        }
+
+        stage('Generate SBOM') {
+            steps {
+                sh '''
+                    trivy image \
+                      --format cyclonedx \
+                      --output sbom.cdx.json \
+                      ${IMAGE_NAME}:${IMAGE_TAG}
+                '''
+            }
+        }
+
+        stage('Push to Nexus') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'nexus-credentials',
+                        usernameVariable: 'NEXUS_USER',
+                        passwordVariable: 'NEXUS_PASS'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+
+                        echo "$NEXUS_PASS" | docker login \
+                          "$REGISTRY" \
+                          --username "$NEXUS_USER" \
+                          --password-stdin
+
+                        docker tag \
+                          ${IMAGE_NAME}:${IMAGE_TAG} \
+                          ${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
+
+                        docker push \
+                          ${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}
+
+                        docker logout "$REGISTRY"
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts(
+                artifacts: 'sbom.cdx.json',
+                allowEmptyArchive: true
+            )
+        }
+
+        success {
+            echo 'SecureReact pipeline completed successfully.'
+        }
+
+        failure {
+            echo 'Pipeline failed. Review the failed security or build stage.'
+        }
+
+        cleanup {
+            sh '''
+                docker image prune -f || true
+            '''
+        }
+    }
+}
