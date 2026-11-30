@@ -72,6 +72,9 @@ pipeline {
                     withSonarQubeEnv('SonarQube') {
                         sh """
                             ${scannerHome}/bin/sonar-scanner
+                            -Dsonar.projectKey=DevSecOps-Architecture \
+                            -Dsonar.projectName=DevSecOps-Architecture \
+                            -Dsonar.sources=src
                         """
                     }
                 }
