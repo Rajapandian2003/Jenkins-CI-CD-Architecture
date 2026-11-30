@@ -7,25 +7,39 @@ export function ArchitectureDiagram({
   onStepFlow,
 }) {
   const activeNodes = new Set(activeFlowStep ? activeFlowStep.activeNodes : []);
-  const activeEdge = activeFlowStep ? activeFlowStep.edgeId : null;
+  const activeEdge = activeFlowStep ? activeFlowStep.activeEdge : null;
 
-  function nodeClasses(id) {
-    const isSelected = selectedNodeId === id;
-    const isHighlighted = activeNodes.has(id);
-    return `arch-node ${isSelected ? 'selected' : ''} ${isHighlighted ? 'highlighted' : ''}`;
+  function nodeClass(id) {
+    const selected = selectedNodeId === id ? 'selected' : '';
+    const highlighted = activeNodes.has(id) ? 'highlighted' : '';
+    return `arch-node ${selected} ${highlighted}`.trim();
   }
 
-  function edgeClasses(edgeId) {
-    return `arch-edge ${activeEdge === edgeId ? 'active' : ''}`;
+  function boundaryClass(id) {
+    const selected = selectedNodeId === id ? 'selected' : '';
+    const highlighted = activeNodes.has(id) ? 'highlighted' : '';
+    return `ec2-boundary ${selected} ${highlighted}`.trim();
+  }
+
+  function edgeClass(id) {
+    return `arch-edge ${activeEdge === id ? 'active' : ''}`.trim();
+  }
+
+  function handleKey(e, id) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onSelectNode(id);
+    }
   }
 
   return (
-    <section className="diagram-panel" aria-label="Interactive system architecture diagram">
+    <section className="diagram-panel" aria-label="3-EC2 DevSecOps Architecture Diagram">
       <div className="diagram-header">
         <div>
-          <h2>System Architecture Diagram</h2>
+          <h2>End-to-End 3-EC2 DevSecOps Architecture</h2>
           <p className="panel-subtitle">
-            Click any component to inspect its role, or step through the live CI/CD execution flow.
+            Click any EC2 host or tool to inspect its role, or animate the 10-stage lifecycle across
+            all three AWS EC2 servers.
           </p>
         </div>
 
@@ -34,7 +48,7 @@ export function ArchitectureDiagram({
             type="button"
             className="ctrl-btn"
             onClick={() => onStepFlow(-1)}
-            aria-label="Previous flow step"
+            aria-label="Previous lifecycle step"
           >
             ← Prev
           </button>
@@ -43,13 +57,13 @@ export function ArchitectureDiagram({
             className={`ctrl-btn primary ${isPlaying ? 'playing' : ''}`}
             onClick={onTogglePlay}
           >
-            {isPlaying ? 'Pause Flow' : 'Animate Flow'}
+            {isPlaying ? 'Pause Lifecycle' : 'Animate Lifecycle'}
           </button>
           <button
             type="button"
             className="ctrl-btn"
             onClick={() => onStepFlow(1)}
-            aria-label="Next flow step"
+            aria-label="Next lifecycle step"
           >
             Next →
           </button>
@@ -59,9 +73,9 @@ export function ArchitectureDiagram({
       <div className="diagram-canvas-wrap">
         <svg
           className="arch-svg"
-          viewBox="0 0 980 420"
+          viewBox="0 0 1100 540"
           role="img"
-          aria-label="CI/CD Architecture on AWS EC2 with GitHub, Jenkins, SonarQube, and Docker"
+          aria-label="DevSecOps 3-EC2 AWS Architecture Diagram"
         >
           <defs>
             <marker
@@ -69,8 +83,8 @@ export function ArchitectureDiagram({
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
-              markerWidth="7"
-              markerHeight="7"
+              markerWidth="6.5"
+              markerHeight="6.5"
               orient="auto-start-reverse"
             >
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
@@ -80,232 +94,381 @@ export function ArchitectureDiagram({
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
-              markerWidth="7"
-              markerHeight="7"
+              markerWidth="6.5"
+              markerHeight="6.5"
               orient="auto-start-reverse"
             >
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
             </marker>
           </defs>
 
-          {/* AWS EC2 Cloud Host Boundary */}
+          {/* EC2 1: DevSecOps Management Server */}
           <g
-            className={`ec2-boundary ${selectedNodeId === 'ec2' ? 'selected' : ''} ${
-              activeNodes.has('ec2') ? 'highlighted' : ''
-            }`}
-            onClick={() => onSelectNode('ec2')}
+            className={boundaryClass('ec2-1')}
+            onClick={() => onSelectNode('ec2-1')}
+            onKeyDown={(e) => handleKey(e, 'ec2-1')}
             tabIndex={0}
             role="button"
-            aria-label="AWS EC2 Instance Boundary"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelectNode('ec2');
-              }
-            }}
+            aria-label="EC2 1 DevSecOps Server"
           >
-            <rect x="275" y="24" width="535" height="372" rx="18" className="ec2-box" />
-            <rect x="295" y="12" width="236" height="26" rx="8" className="ec2-tag-bg" />
-            <text x="310" y="29" className="ec2-tag-text">
-              AWS EC2 INSTANCE (UBUNTU HOST)
+            <rect x="200" y="24" width="540" height="492" rx="18" className="ec2-box ec2-box-1" />
+            <rect x="220" y="11" width="286" height="26" rx="8" className="ec2-tag-bg" />
+            <text x="234" y="28" className="ec2-tag-text">
+              EC2 1 — DEVSECOPS SERVER (MANAGEMENT)
             </text>
           </g>
 
-          {/* Connection Arrows */}
+          {/* EC2 2: Production Server */}
+          <g
+            className={boundaryClass('ec2-2')}
+            onClick={() => onSelectNode('ec2-2')}
+            onKeyDown={(e) => handleKey(e, 'ec2-2')}
+            tabIndex={0}
+            role="button"
+            aria-label="EC2 2 Production Server"
+          >
+            <rect x="785" y="24" width="292" height="236" rx="18" className="ec2-box ec2-box-2" />
+            <rect x="805" y="11" width="242" height="26" rx="8" className="ec2-tag-bg" />
+            <text x="819" y="28" className="ec2-tag-text ec2-tag-green">
+              EC2 2 — PRODUCTION SERVER
+            </text>
+          </g>
+
+          {/* EC2 3: Security Testing Server */}
+          <g
+            className={boundaryClass('ec2-3')}
+            onClick={() => onSelectNode('ec2-3')}
+            onKeyDown={(e) => handleKey(e, 'ec2-3')}
+            tabIndex={0}
+            role="button"
+            aria-label="EC2 3 Security Testing Server"
+          >
+            <rect x="785" y="294" width="292" height="122" rx="18" className="ec2-box ec2-box-3" />
+            <rect x="805" y="281" width="260" height="26" rx="8" className="ec2-tag-bg" />
+            <text x="819" y="298" className="ec2-tag-text ec2-tag-amber">
+              EC2 3 — SECURITY TESTING SERVER
+            </text>
+          </g>
+
+          {/* Edges */}
           {/* GitHub -> Jenkins */}
-          <g className={edgeClasses('edge-github-jenkins')}>
+          <g className={edgeClass('edge-github-jenkins')}>
             <path
-              d="M 218 135 L 318 135"
+              d="M 164 114 L 222 114"
               markerEnd={
                 activeEdge === 'edge-github-jenkins' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
               }
             />
-            <rect x="225" y="106" width="84" height="20" rx="5" className="edge-pill" />
-            <text x="267" y="120" textAnchor="middle" className="edge-label">
-              Webhook
-            </text>
           </g>
 
-          {/* Jenkins <-> SonarQube */}
-          <g className={edgeClasses('edge-jenkins-sonar')}>
+          {/* Jenkins -> SonarQube */}
+          <g className={edgeClass('edge-jenkins-sast')}>
             <path
-              d="M 420 186 L 420 258"
+              d="M 294 156 L 294 196"
               markerEnd={
-                activeEdge === 'edge-jenkins-sonar' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
+                activeEdge === 'edge-jenkins-sast' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
               }
             />
-            <rect x="335" y="208" width="170" height="22" rx="5" className="edge-pill" />
-            <text x="420" y="223" textAnchor="middle" className="edge-label">
-              Scan &amp; Quality Gate
-            </text>
           </g>
 
-          {/* Jenkins -> Docker */}
-          <g className={edgeClasses('edge-jenkins-docker')}>
+          {/* Jenkins -> Security Scanners (Gitleaks / DepCheck) */}
+          <g className={edgeClass('edge-jenkins-sec')}>
             <path
-              d="M 526 135 L 598 135"
+              d="M 335 156 L 335 300"
               markerEnd={
-                activeEdge === 'edge-jenkins-docker' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
+                activeEdge === 'edge-jenkins-sec' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
               }
             />
-            <rect x="530" y="106" width="66" height="20" rx="5" className="edge-pill" />
-            <text x="563" y="120" textAnchor="middle" className="edge-label">
-              Build
-            </text>
           </g>
 
-          {/* Docker -> End Users */}
-          <g className={edgeClasses('edge-docker-users')}>
+          {/* Jenkins -> Docker Build */}
+          <g className={edgeClass('edge-jenkins-build')}>
             <path
-              d="M 786 135 L 842 135"
+              d="M 454 114 L 516 114"
               markerEnd={
-                activeEdge === 'edge-docker-users' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
+                activeEdge === 'edge-jenkins-build' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
               }
             />
-            <rect x="786" y="106" width="56" height="20" rx="5" className="edge-pill" />
-            <text x="814" y="120" textAnchor="middle" className="edge-label">
-              :80
-            </text>
           </g>
 
-          {/* Quality Gate Decision Indicator */}
-          <g className="gate-badge">
-            <rect x="572" y="280" width="212" height="72" rx="12" className="gate-box" />
-            <text x="590" y="305" className="gate-title">
-              QUALITY GATE DECISION
-            </text>
-            <text x="590" y="326" className="gate-pass">
-              PASS → Build &amp; Deploy Container
-            </text>
-            <text x="590" y="343" className="gate-fail">
-              FAIL → Abort Pipeline Safely
-            </text>
+          {/* Docker Build -> Trivy */}
+          <g className={edgeClass('edge-build-trivy')}>
+            <path
+              d="M 616 156 L 616 196"
+              markerEnd={
+                activeEdge === 'edge-build-trivy' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
+              }
+            />
           </g>
 
-          {/* Node 1: GitHub */}
+          {/* Trivy -> Nexus */}
+          <g className={edgeClass('edge-trivy-nexus')}>
+            <path
+              d="M 616 274 L 616 312"
+              markerEnd={
+                activeEdge === 'edge-trivy-nexus' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
+              }
+            />
+          </g>
+
+          {/* Nexus -> Production EC2 */}
+          <g className={edgeClass('edge-nexus-prod')}>
+            <path
+              d="M 716 355 L 758 355 L 758 145 L 810 145"
+              markerEnd={
+                activeEdge === 'edge-nexus-prod' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
+              }
+            />
+          </g>
+
+          {/* OWASP ZAP (EC2 3) -> Production App (EC2 2) */}
+          <g className={edgeClass('edge-zap-prod')}>
+            <path
+              d="M 931 322 L 931 198"
+              markerEnd={
+                activeEdge === 'edge-zap-prod' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
+              }
+            />
+          </g>
+
+          {/* Prod App -> Monitoring */}
+          <g className={edgeClass('edge-prod-monitor')}>
+            <path
+              d="M 980 198 L 980 448"
+              markerEnd={
+                activeEdge === 'edge-prod-monitor' ? 'url(#arrow-active)' : 'url(#arrow-muted)'
+              }
+            />
+          </g>
+
+          {/* Node: GitHub */}
           <g
-            className={nodeClasses('github')}
+            className={nodeClass('github')}
             onClick={() => onSelectNode('github')}
+            onKeyDown={(e) => handleKey(e, 'github')}
             tabIndex={0}
             role="button"
             aria-label="GitHub Repository"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelectNode('github');
-              }
-            }}
           >
-            <rect x="26" y="82" width="192" height="106" rx="14" className="node-card" />
-            <text x="44" y="110" className="node-kicker">
-              EXTERNAL SCM
+            <rect x="20" y="68" width="144" height="92" rx="12" className="node-card" />
+            <text x="34" y="94" className="node-kicker">
+              DEVELOPER SCM
             </text>
-            <text x="44" y="135" className="node-title">
-              GitHub Repo
+            <text x="34" y="117" className="node-title">
+              GitHub
             </text>
-            <text x="44" y="156" className="node-sub">
-              Source &amp; Webhooks
-            </text>
-            <text x="44" y="175" className="node-port">
-              HTTPS :443
+            <text x="34" y="137" className="node-sub">
+              Git push &amp; PR
             </text>
           </g>
 
-          {/* Node 2: Jenkins */}
+          {/* Node: Jenkins */}
           <g
-            className={nodeClasses('jenkins')}
+            className={nodeClass('jenkins')}
             onClick={() => onSelectNode('jenkins')}
+            onKeyDown={(e) => handleKey(e, 'jenkins')}
             tabIndex={0}
             role="button"
-            aria-label="Jenkins Automation Server"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelectNode('jenkins');
-              }
-            }}
+            aria-label="Jenkins CI/CD"
           >
-            <rect x="322" y="82" width="204" height="106" rx="14" className="node-card" />
-            <text x="340" y="110" className="node-kicker">
-              CI/CD ORCHESTRATOR
+            <rect x="226" y="68" width="228" height="88" rx="12" className="node-card" />
+            <text x="242" y="92" className="node-kicker">
+              ORCHESTRATION &amp; GATES
             </text>
-            <text x="340" y="135" className="node-title">
-              Jenkins Server
+            <text x="242" y="115" className="node-title">
+              Jenkins CI/CD
             </text>
-            <text x="340" y="156" className="node-sub">
-              Build, Test &amp; Trigger
-            </text>
-            <text x="340" y="175" className="node-port">
-              HTTP :8080
+            <text x="242" y="136" className="node-sub">
+              Pipeline · Credentials · Gates
             </text>
           </g>
 
-          {/* Node 3: SonarQube */}
+          {/* Node: SonarQube */}
           <g
-            className={nodeClasses('sonarqube')}
+            className={nodeClass('sonarqube')}
             onClick={() => onSelectNode('sonarqube')}
+            onKeyDown={(e) => handleKey(e, 'sonarqube')}
             tabIndex={0}
             role="button"
-            aria-label="SonarQube Server"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelectNode('sonarqube');
-              }
-            }}
+            aria-label="SonarQube"
           >
-            <rect x="322" y="262" width="204" height="106" rx="14" className="node-card" />
-            <text x="340" y="290" className="node-kicker">
-              CODE QUALITY
+            <rect x="226" y="200" width="228" height="74" rx="12" className="node-card" />
+            <text x="242" y="224" className="node-kicker">
+              SAST / CODE QUALITY
             </text>
-            <text x="340" y="315" className="node-title">
+            <text x="242" y="246" className="node-title">
               SonarQube
             </text>
-            <text x="340" y="336" className="node-sub">
-              Bugs, Security &amp; Gate
-            </text>
-            <text x="340" y="355" className="node-port">
-              HTTP :9000
+            <text x="242" y="263" className="node-sub">
+              Quality Gate &amp; Static Analysis
             </text>
           </g>
 
-          {/* Node 4: Docker */}
+          {/* Node: OWASP Dependency-Check */}
           <g
-            className={nodeClasses('docker')}
-            onClick={() => onSelectNode('docker')}
+            className={nodeClass('depcheck')}
+            onClick={() => onSelectNode('depcheck')}
+            onKeyDown={(e) => handleKey(e, 'depcheck')}
             tabIndex={0}
             role="button"
-            aria-label="Docker Engine and Container"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelectNode('docker');
-              }
-            }}
+            aria-label="OWASP Dependency-Check"
           >
-            <rect x="602" y="82" width="184" height="106" rx="14" className="node-card" />
-            <text x="620" y="110" className="node-kicker">
-              CONTAINER RUNTIME
+            <rect x="226" y="304" width="228" height="78" rx="12" className="node-card" />
+            <text x="242" y="328" className="node-kicker">
+              SCA VULNERABILITIES
             </text>
-            <text x="620" y="135" className="node-title">
-              Docker &amp; App
+            <text x="242" y="350" className="node-title">
+              Dependency-Check
             </text>
-            <text x="620" y="156" className="node-sub">
-              Image + Live Container
-            </text>
-            <text x="620" y="175" className="node-port">
-              HTTP :80
+            <text x="242" y="368" className="node-sub">
+              Third-party npm CVE scan
             </text>
           </g>
 
-          {/* End Users */}
-          <g className="users-node">
-            <rect x="846" y="94" width="112" height="82" rx="14" className="users-box" />
-            <text x="902" y="128" textAnchor="middle" className="node-title">
-              End Users
+          {/* Node: Gitleaks */}
+          <g
+            className={nodeClass('gitleaks')}
+            onClick={() => onSelectNode('gitleaks')}
+            onKeyDown={(e) => handleKey(e, 'gitleaks')}
+            tabIndex={0}
+            role="button"
+            aria-label="Gitleaks"
+          >
+            <rect x="226" y="406" width="228" height="78" rx="12" className="node-card" />
+            <text x="242" y="430" className="node-kicker">
+              SECRET DETECTION
             </text>
-            <text x="902" y="149" textAnchor="middle" className="node-sub">
-              Browser HTTP
+            <text x="242" y="452" className="node-title">
+              Gitleaks
+            </text>
+            <text x="242" y="470" className="node-sub">
+              Commits &amp; Credential Leaks
+            </text>
+          </g>
+
+          {/* Node: Docker Build */}
+          <g
+            className={nodeClass('docker-build')}
+            onClick={() => onSelectNode('docker-build')}
+            onKeyDown={(e) => handleKey(e, 'docker-build')}
+            tabIndex={0}
+            role="button"
+            aria-label="Docker Build"
+          >
+            <rect x="520" y="68" width="196" height="88" rx="12" className="node-card" />
+            <text x="536" y="92" className="node-kicker">
+              CONTAINER BUILD
+            </text>
+            <text x="536" y="115" className="node-title">
+              Docker Build
+            </text>
+            <text x="536" y="136" className="node-sub">
+              Image + Metadata
+            </text>
+          </g>
+
+          {/* Node: Trivy */}
+          <g
+            className={nodeClass('trivy')}
+            onClick={() => onSelectNode('trivy')}
+            onKeyDown={(e) => handleKey(e, 'trivy')}
+            tabIndex={0}
+            role="button"
+            aria-label="Trivy Scanner"
+          >
+            <rect x="520" y="200" width="196" height="74" rx="12" className="node-card" />
+            <text x="536" y="224" className="node-kicker">
+              IMAGE / FS SCAN
+            </text>
+            <text x="536" y="246" className="node-title">
+              Trivy
+            </text>
+            <text x="536" y="263" className="node-sub">
+              OS &amp; Layer CVEs
+            </text>
+          </g>
+
+          {/* Node: Nexus Repository */}
+          <g
+            className={nodeClass('nexus')}
+            onClick={() => onSelectNode('nexus')}
+            onKeyDown={(e) => handleKey(e, 'nexus')}
+            tabIndex={0}
+            role="button"
+            aria-label="Nexus Repository OSS"
+          >
+            <rect x="520" y="316" width="196" height="82" rx="12" className="node-card" />
+            <text x="536" y="340" className="node-kicker">
+              DOCKER REGISTRY
+            </text>
+            <text x="536" y="362" className="node-title">
+              Nexus Repository
+            </text>
+            <text x="536" y="381" className="node-sub">
+              Approved Tagged Images
+            </text>
+          </g>
+
+          {/* Node: Production App + Nginx */}
+          <g
+            className={nodeClass('prod-app')}
+            onClick={() => onSelectNode('prod-app')}
+            onKeyDown={(e) => handleKey(e, 'prod-app')}
+            tabIndex={0}
+            role="button"
+            aria-label="Nginx and React Container"
+          >
+            <rect x="814" y="68" width="234" height="128" rx="12" className="node-card" />
+            <text x="832" y="95" className="node-kicker">
+              LIVE APPLICATION RUNTIME
+            </text>
+            <text x="832" y="121" className="node-title">
+              Nginx + React App
+            </text>
+            <text x="832" y="144" className="node-sub">
+              Pull Approved Image · TLS/HTTPS
+            </text>
+            <text x="832" y="165" className="node-sub">
+              Docker Container · App Logs
+            </text>
+          </g>
+
+          {/* Node: OWASP ZAP (EC2 3) */}
+          <g
+            className={nodeClass('zap')}
+            onClick={() => onSelectNode('zap')}
+            onKeyDown={(e) => handleKey(e, 'zap')}
+            tabIndex={0}
+            role="button"
+            aria-label="OWASP ZAP DAST"
+          >
+            <rect x="814" y="324" width="234" height="74" rx="12" className="node-card" />
+            <text x="832" y="348" className="node-kicker">
+              DAST / RUNTIME TESTING
+            </text>
+            <text x="832" y="370" className="node-title">
+              OWASP ZAP
+            </text>
+            <text x="832" y="387" className="node-sub">
+              Live HTTP Security Scans
+            </text>
+          </g>
+
+          {/* Node: Monitoring + Notifications */}
+          <g
+            className={nodeClass('monitoring')}
+            onClick={() => onSelectNode('monitoring')}
+            onKeyDown={(e) => handleKey(e, 'monitoring')}
+            tabIndex={0}
+            role="button"
+            aria-label="Prometheus Grafana and Alerts"
+          >
+            <rect x="785" y="448" width="292" height="68" rx="12" className="node-card" />
+            <text x="803" y="471" className="node-kicker">
+              OBSERVABILITY &amp; ALERTS
+            </text>
+            <text x="803" y="493" className="node-title">
+              Prometheus · Grafana · Slack
             </text>
           </g>
         </svg>
@@ -313,9 +476,10 @@ export function ArchitectureDiagram({
 
       {activeFlowStep && (
         <div className="flow-banner" aria-live="polite">
-          <div className="flow-banner-badge">
-            Step {activeFlowStep.step} • {activeFlowStep.from} → {activeFlowStep.to}
-          </div>
+          <span className="flow-banner-badge">
+            Stage {activeFlowStep.step}/10 · {activeFlowStep.stage}: {activeFlowStep.from} →{' '}
+            {activeFlowStep.to}
+          </span>
           <div className="flow-banner-text">
             <strong>{activeFlowStep.title}:</strong> {activeFlowStep.description}
           </div>
@@ -324,4 +488,3 @@ export function ArchitectureDiagram({
     </section>
   );
 }
-

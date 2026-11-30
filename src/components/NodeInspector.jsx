@@ -1,15 +1,12 @@
 export function NodeInspector({ nodes, selectedNode, onSelectNode }) {
   return (
-    <section className="panel" aria-label="Architecture component details">
+    <section className="panel" aria-label="Component architecture inspector">
       <div className="panel-header">
         <div>
-          <span className="inspector-layer" style={{ color: selectedNode.accent }}>
-            {selectedNode.layer}
-          </span>
+          <span className="inspector-layer">{selectedNode.server}</span>
           <h2>{selectedNode.name}</h2>
-          <p className="panel-subtitle">{selectedNode.role}</p>
+          <p className="panel-subtitle">{selectedNode.category}</p>
         </div>
-        <span className="port-badge">{selectedNode.port}</span>
       </div>
 
       <div className="node-tabs" role="tablist" aria-label="Architecture components">
@@ -29,36 +26,15 @@ export function NodeInspector({ nodes, selectedNode, onSelectNode }) {
 
       <div className="inspector-body" role="tabpanel">
         <p className="inspector-summary">{selectedNode.summary}</p>
-
         <div className="inspector-block">
-          <h3>Architectural Responsibilities</h3>
+          <h3>Key Responsibilities</h3>
           <ul className="resp-list">
             {selectedNode.responsibilities.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </div>
-
-        <div className="io-grid">
-          <div className="io-card">
-            <span className="io-label">Receives (Inputs)</span>
-            <ul>
-              {selectedNode.inputs.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="io-card">
-            <span className="io-label">Produces (Outputs)</span>
-            <ul>
-              {selectedNode.outputs.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
       </div>
     </section>
   );
 }
-
